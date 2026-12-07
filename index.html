@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sikka</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#5B3FD9">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F6F4FF;--card:#fff;--ink:#1D1646;--mute:#6B6590;--vio:#5B3FD9;--onvio:#fff;--gold:#F5B82E;--ongold:#1D1646;--line:#E3DEFA;--ok:#14916B}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14102B;--card:#211B45;--ink:#F3F0FF;--mute:#A9A3CF;--vio:#8A72FF;--onvio:#14102B;--line:#352D66;--ok:#47D6A6}}
+:root[data-theme="dark"]{--bg:#14102B;--card:#211B45;--ink:#F3F0FF;--mute:#A9A3CF;--vio:#8A72FF;--onvio:#14102B;--line:#352D66;--ok:#47D6A6}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,sans-serif;display:flex;justify-content:center}
+#app{width:100%;max-width:420px;height:100%;position:relative;overflow:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.s{position:absolute;inset:0;padding:28px 22px 24px;display:none;flex-direction:column;overflow-y:auto}
+.s.on{display:flex}
+h1{font-size:34px;line-height:1.05;font-weight:800;letter-spacing:-.02em}
+h2{font-size:26px;line-height:1.1;font-weight:800;letter-spacing:-.01em}
+p{color:var(--mute);line-height:1.45;margin-top:10px;font-size:16px}
+.coin{width:84px;height:84px;border-radius:50%;background:var(--gold);color:var(--ongold);display:grid;place-items:center;font-size:44px;font-weight:800;margin:40px 0 24px;box-shadow:inset 0 0 0 6px rgba(29,22,70,.12)}
+.grow{flex:1}
+.btn{border:0;border-radius:16px;padding:16px;font:700 17px inherit;font-family:inherit;background:var(--vio);color:var(--onvio);width:100%;cursor:pointer;margin-top:12px}
+.btn.alt{background:transparent;color:var(--vio);box-shadow:inset 0 0 0 2px var(--line)}
+.opt{display:block;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:12px;font-family:inherit;color:var(--ink);cursor:pointer}
+.opt b{display:block;font-size:18px}
+.opt span{color:var(--mute);font-size:14px}
+.opt.sel{border-color:var(--vio);box-shadow:0 0 0 3px color-mix(in srgb,var(--vio) 25%,transparent)}
+.row{display:flex;gap:10px}.row .opt{margin-top:12px;text-align:center}
+.wallet{background:var(--vio);color:var(--onvio);border-radius:24px;padding:22px;margin-top:18px}
+.wallet small{opacity:.8;font-size:14px}
+.wallet .amt{font-size:48px;font-weight:800;letter-spacing:-.02em;margin:2px 0 12px}
+.bar{height:10px;border-radius:6px;background:rgba(255,255,255,.28);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .4s}
+.note{font-size:13px;margin-top:8px;opacity:.85}
+.pay{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:10px;width:100%;font-family:inherit;color:var(--ink);cursor:pointer;font-size:16px}
+.pay em{font-style:normal;color:var(--mute);font-size:13px;display:block}
+.pay b{font-size:18px}
+.toast{background:var(--card);border:2px solid var(--ok);color:var(--ink);border-radius:14px;padding:12px 14px;margin-top:14px;font-size:15px;display:none}
+.big{font-size:64px;margin:36px 0 6px}
+.sum{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;margin-top:20px}
+.sum div{display:flex;justify-content:space-between;padding:6px 0;font-size:16px}
+.sum span{color:var(--mute)}
+.tag{display:inline-block;background:color-mix(in srgb,var(--gold) 35%,transparent);border-radius:20px;padding:4px 12px;font-size:13px;font-weight:700;margin-top:14px}
+</style>
+</head>
+<body>
+<div id="app">
+
+<section class="s on" id="s1">
+  <div class="coin">₹</div>
+  <h1>Sikka</h1>
+  <p>Pay as usual. We round up each payment and quietly invest the spare change for you.</p>
+  <div class="grow"></div>
+  <button class="btn" onclick="go(2)">Get started</button>
+  <p style="text-align:center;font-size:13px">Prototype only. No real money moves.</p>
+</section>
+
+<section class="s" id="s2">
+  <h2>Pick your round-up</h2>
+  <p>Your shop gets the exact amount. The extra goes into your Sikka wallet.</p>
+  <button class="opt sel" data-r="10" onclick="pickRule(this)"><b>Nearest ₹10</b><span>₹23 becomes ₹30, you save ₹7</span></button>
+  <button class="opt" data-r="5" onclick="pickRule(this)"><b>Nearest ₹5</b><span>₹23 becomes ₹25, you save ₹2</span></button>
+  <button class="opt" data-r="50" onclick="pickRule(this)"><b>Nearest ₹50</b><span>₹23 becomes ₹50, you save ₹27</span></button>
+  <div class="grow"></div>
+  <button class="btn" onclick="go(3)">Next</button>
+</section>
+
+<section class="s" id="s3">
+  <h2>Where should it grow?</h2>
+  <p>Choose a style. Sikka picks the funds for you.</p>
+  <button class="opt sel" data-k="Safe" onclick="pickKind(this)"><b>Safe</b><span>Lower risk, steady growth</span></button>
+  <button class="opt" data-k="Balanced" onclick="pickKind(this)"><b>Balanced</b><span>A mix of steady and higher growth</span></button>
+  <button class="opt" data-k="Growth" onclick="pickKind(this)"><b>Growth</b><span>Higher risk, higher possible return</span></button>
+  <p style="margin-top:20px;color:var(--ink);font-weight:700">Invest when my wallet reaches</p>
+  <div class="row">
+    <button class="opt sel" data-t="100" onclick="pickT(this)"><b>₹100</b></button>
+    <button class="opt" data-t="500" onclick="pickT(this)"><b>₹500</b></button>
+    <button class="opt" data-t="1000" onclick="pickT(this)"><b>₹1000</b></button>
+  </div>
+  <div class="grow"></div>
+  <button class="btn" onclick="go(4)">Done</button>
+</section>
+
+<section class="s" id="s4">
+  <h2>Your Sikka wallet</h2>
+  <div class="wallet">
+    <small>Spare change saved</small>
+    <div class="amt" id="amt">₹0</div>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="note" id="note"></div>
+  </div>
+  <p style="margin-top:20px;color:var(--ink);font-weight:700">Try a payment</p>
+  <button class="pay" onclick="payNow(23,'Chai stall')"><span>Chai stall<em>Pay via UPI</em></span><b>₹23</b></button>
+  <button class="pay" onclick="payNow(34,'Auto ride')"><span>Auto ride<em>Pay via UPI</em></span><b>₹34</b></button>
+  <button class="pay" onclick="payNow(87,'Canteen lunch')"><span>Canteen lunch<em>Pay via UPI</em></span><b>₹87</b></button>
+  <button class="pay" onclick="payNow(149,'Snacks')"><span>Snacks<em>Pay via UPI</em></span><b>₹149</b></button>
+  <div class="toast" id="toast"></div>
+  <div class="grow"></div>
+  <button class="btn alt" onclick="withdraw()">Withdraw wallet money</button>
+</section>
+
+<section class="s" id="s5">
+  <div class="big">🎉</div>
+  <h1 id="inv">₹100 invested</h1>
+  <p>Your spare change just started working for you.</p>
+  <div class="sum">
+    <div><span>Style</span><b id="k">Safe</b></div>
+    <div><span>Type</span><b>Mutual fund SIP</b></div>
+    <div><span>Wallet now</span><b>₹0</b></div>
+  </div>
+  <span class="tag">Sample screen. Fund names come later.</span>
+  <div class="grow"></div>
+  <button class="btn" onclick="go(4)">Back to wallet</button>
+</section>
+
+</div>
+<script>
+var st={rule:10,kind:"Safe",th:100,w:0};
+function go(n){document.querySelectorAll(".s").forEach(function(e){e.classList.remove("on")});document.getElementById("s"+n).classList.add("on");if(n==4)draw()}
+function sel(b){b.parentNode.querySelectorAll(".opt").forEach(function(o){o.classList.remove("sel")});b.classList.add("sel")}
+function pickRule(b){sel(b);st.rule=+b.dataset.r}
+function pickKind(b){sel(b);st.kind=b.dataset.k}
+function pickT(b){sel(b);st.th=+b.dataset.t}
+function draw(){
+  document.getElementById("amt").textContent="₹"+st.w;
+  document.getElementById("bar").style.width=Math.min(100,st.w/st.th*100)+"%";
+  document.getElementById("note").textContent="₹"+st.w+" of ₹"+st.th+" to your next investment";
+}
+function payNow(a,who){
+  var up=Math.ceil(a/st.rule)*st.rule,d=up-a,t=document.getElementById("toast");
+  t.style.display="block";
+  if(d===0){t.textContent="You paid ₹"+a+" to "+who+". Already a round number, so nothing to save this time."}
+  else{st.w+=d;t.textContent="You paid ₹"+up+". "+who+" got ₹"+a+" and ₹"+d+" went to your wallet."}
+  draw();
+  if(st.w>=st.th){
+    var x=st.w;st.w=0;
+    document.getElementById("inv").textContent="₹"+x+" invested";
+    document.getElementById("k").textContent=st.kind;
+    setTimeout(function(){go(5)},900);
+  }
+}
+function withdraw(){
+  var t=document.getElementById("toast");t.style.display="block";
+  t.textContent=st.w>0?"₹"+st.w+" is on its way back to your bank account.":"Your wallet is empty. Make a payment first.";
+  st.w=0;draw();
+}
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}
+</script>
+</body>
+</html>
